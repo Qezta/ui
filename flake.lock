@@ -3,11 +3,11 @@
     "OS-nixCfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1796022962,
-        "narHash": "sha256-/b9LJg1nY3qQetAMLSWW/qeukiq7wCi94D8J3vBLhvM=",
+        "lastModified": 1796575322,
+        "narHash": "sha256-K3PfoYISFEKoTsXfZiSpZjxz9AIi+B7/zq+zeWoA05k=",
         "owner": "DivitMittal",
         "repo": "OS-nixCfg",
-        "rev": "4c89ad43a425138fd3deb93617693e0f89b41f09",
+        "rev": "101bdf5dc039b1174e70754528455546ceba5702",
         "type": "github"
       },
       "original": {
@@ -150,11 +150,11 @@
     },
     "nixpkgs-2605": {
       "locked": {
-        "lastModified": 1796483619,
-        "narHash": "sha256-kW883y0QkNhOt6SnC2zToYuB00ovCaefZRbt8i0CdKY=",
+        "lastModified": 1796559641,
+        "narHash": "sha256-l2Bb4yDrKxCKSA+1riKxNOzsd3S3M8ev1OjyO5RS5pk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "745db6fef22e2fd055bd9b9e456b4a9e62311a9a",
+        "rev": "04967369f959c95053d8a64d7b979bbdcc65e677",
         "type": "github"
       },
       "original": {
