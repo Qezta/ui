@@ -7,6 +7,8 @@
   export let link: string;
   export let overrideText: string | boolean = false;
   export let badge: string | undefined = undefined;
+  // Adds rel="me" so Mastodon and similar sites can verify the profile link.
+  export let me = false;
 </script>
 
 <li id={anchor} class="social">
@@ -18,7 +20,7 @@
     {/if}
   </div>
   <div class="link-container">
-    <a href={link} target="_blank" rel="noopener noreferrer">
+    <a href={link} target="_blank" rel={me ? 'me noopener noreferrer' : 'noopener noreferrer'}>
       {overrideText ? overrideText : '#' + anchor}
     </a>
     {#if badge}

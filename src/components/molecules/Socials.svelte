@@ -1,6 +1,12 @@
 <script lang="ts">
   import { faLink, faEnvelope } from '@fortawesome/free-solid-svg-icons';
-  import { faGithub, faTwitter, faLinkedin } from '@fortawesome/free-brands-svg-icons';
+  import {
+    faGithub,
+    faTwitter,
+    faLinkedin,
+    faMastodon,
+    faBluesky
+  } from '@fortawesome/free-brands-svg-icons';
   import SectionHeader from '../atoms/SectionHeader.svelte';
   import Social from '../atoms/Social.svelte';
   import HuggingFaceIcon from '../atoms/icons/HuggingFaceIcon.svelte';
@@ -13,6 +19,8 @@
     <Social faIcon={faGithub} link="https://github.com/DivitMittal" anchor="github" />
     <Social faIcon={faLinkedin} link="https://www.linkedin.com/in/divit-mittal" anchor="linkedin" />
     <Social faIcon={faTwitter} link="https://x.com/Divit_Mittal" anchor="twitter" />
+    <Social faIcon={faMastodon} link="https://mastodon.social/@divit" anchor="mastodon" me />
+    <Social faIcon={faBluesky} link="https://bsky.app/profile/divitm.bsky.social" anchor="bluesky" me />
     <Social link="https://huggingface.co/divitmittal" anchor="huggingface" badge="Models & Demos">
       <HuggingFaceIcon slot="icon" size="1.5rem" />
     </Social>
