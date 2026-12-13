@@ -104,7 +104,7 @@ const AI_ML_REPOS = [
 const AUDIO_DSP_REPOS = ['hs-faust', 'tidalcycles-nix', 'audioresswitcher-raycast'];
 
 const SYSTEM_CONFIG_REPOS = [
-  'os-nixcfg',
+  'infra-nixcfg',
   'firefox-nixcfg',
   'hammerspoon-nix',
   'termemulator-cfg',
