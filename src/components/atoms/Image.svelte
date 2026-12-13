@@ -2,7 +2,7 @@
   import { scale } from '../../cursor';
 
   export let src = '/pp_ascii.svg';
-  export let alt = "Divit Mittal's profile picture";
+  export let alt = '';
   export let width = '220';
   export let height = '220';
 </script>

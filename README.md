@@ -79,9 +79,7 @@ In a consumer's `package.json`:
 
 Pin to a git tag for reproducibility. Available exports:
 
-- `@qezta/ui/components/atoms/*` — `Cursor`, `Image`, `Title`, `Social`, `SourceLink`, `TouchCursor`, `SectionHeader`
-- `@qezta/ui/components/molecules/*` — `About`, `Socials`
-- `@qezta/ui/components/organisms/*` — `Card`, `Chatbot`, `Metrics`, `Terminal`
+- `@qezta/ui/components/atoms/*` — `Cursor`, `Image`, `Social`, `SourceLink`, `TouchCursor`, `SectionHeader`, `icons/*`
 - `@qezta/ui/cursor` — `burst`, `scale` Svelte stores
 - `@qezta/ui/styles/{global,fonts}.scss`
 

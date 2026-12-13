@@ -18,11 +18,6 @@ declare module '@qezta/ui/components/atoms/Image.svelte' {
   > {}
 }
 
-declare module '@qezta/ui/components/atoms/Title.svelte' {
-  import type { SvelteComponentTyped } from 'svelte';
-  export default class Title extends SvelteComponentTyped<{}, {}, {}> {}
-}
-
 declare module '@qezta/ui/components/atoms/Social.svelte' {
   import type { SvelteComponentTyped } from 'svelte';
   export default class Social extends SvelteComponentTyped<
@@ -38,21 +33,6 @@ declare module '@qezta/ui/components/atoms/Social.svelte' {
 declare module '@qezta/ui/components/atoms/SectionHeader.svelte' {
   import type { SvelteComponentTyped } from 'svelte';
   export default class SectionHeader extends SvelteComponentTyped<{}, {}, { default: {} }> {}
-}
-
-declare module '@qezta/ui/components/molecules/About.svelte' {
-  import type { SvelteComponentTyped } from 'svelte';
-  export default class About extends SvelteComponentTyped<{}, {}, {}> {}
-}
-
-declare module '@qezta/ui/components/molecules/Socials.svelte' {
-  import type { SvelteComponentTyped } from 'svelte';
-  export default class Socials extends SvelteComponentTyped<{}, {}, {}> {}
-}
-
-declare module '@qezta/ui/components/organisms/Card.svelte' {
-  import type { SvelteComponentTyped } from 'svelte';
-  export default class Card extends SvelteComponentTyped<{}, {}, {}> {}
 }
 
 declare module '@qezta/ui/cursor' {
