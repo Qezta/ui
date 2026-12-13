@@ -20,7 +20,9 @@
     <div id="molecules">
       <Socials />
       <About />
-      <Metrics />
+      <Metrics>
+        <slot name="metrics-live" slot="live" />
+      </Metrics>
     </div>
   </div>
 </div>

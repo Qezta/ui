@@ -67,14 +67,16 @@
 
   function getCategoryIcon(category: RepoCategory): string {
     const icons: Record<RepoCategory, string> = {
-      'AI/ML': '◈',
-      'System Config': '⚙',
-      DevTools: '⊞',
-      'Editor Configs': '⌘',
-      'Web & Apps': '◎',
-      'Audio & DSP': '♪',
-      'Forks & Contributions': '⑂',
-      Other: '◇'
+      'Infrastructure as Code': '⚙',
+      'Machine Learning & Data Engineering': '◈',
+      'Systems Programming & Developer Tools': '⊞',
+      'Nix Modules & Dotfiles': '❄',
+      'Web & Product Engineering': '◎',
+      'Audio DSP & Live Coding': '♪',
+      'Docs & Knowledge as Code': '⌘',
+      Other: '◇',
+      Archived: '▣',
+      'Forks & Upstream Contributions': '⑂'
     };
     return icons[category];
   }
@@ -95,6 +97,8 @@
 
 <section class="metrics-section">
   <SectionHeader text="Live Metrics" icon={faChartLine} />
+  <!-- Live lines from the consuming site, such as the latest commit. -->
+  <slot name="live" />
 
   {#if loading}
     <div class="loading">

@@ -6,6 +6,7 @@ export interface GitHubRepo {
   url: string;
   language: string | null;
   isFork: boolean;
+  isArchived: boolean;
 }
 
 export interface HuggingFaceModel {
@@ -28,14 +29,16 @@ export interface KaggleDataset {
 }
 
 export type RepoCategory =
-  | 'AI/ML'
-  | 'System Config'
-  | 'DevTools'
-  | 'Editor Configs'
-  | 'Web & Apps'
-  | 'Audio & DSP'
-  | 'Forks & Contributions'
-  | 'Other';
+  | 'Infrastructure as Code'
+  | 'Machine Learning & Data Engineering'
+  | 'Systems Programming & Developer Tools'
+  | 'Nix Modules & Dotfiles'
+  | 'Web & Product Engineering'
+  | 'Audio DSP & Live Coding'
+  | 'Docs & Knowledge as Code'
+  | 'Other'
+  | 'Archived'
+  | 'Forks & Upstream Contributions';
 
 export interface Project {
   name: string;
@@ -82,7 +85,11 @@ export interface Metrics {
 }
 
 const GITHUB_USERNAME = 'DivitMittal';
-const CACHE_KEY = 'divit_metrics_cache_v2';
+// Org repos are shown as "Qezta/<name>" next to the personal ones.
+const GITHUB_ORG = 'Qezta';
+// The org profile repo holds no work of its own.
+const ORG_REPOS_HIDDEN = ['.github'];
+const CACHE_KEY = 'divit_metrics_cache_v3';
 const CACHE_DURATION_MS = 1000 * 60 * 60;
 
 interface CachedMetrics {
@@ -90,61 +97,105 @@ interface CachedMetrics {
   timestamp: number;
 }
 
-const EDITOR_CONFIG_REPOS = ['vim-cfg', 'emacs-cfg', 'pkms'];
-
-const AI_ML_REPOS = [
-  'carla-autonomous-driving',
-  'docassist-llm',
-  'driver-drowsiness-detection',
-  'blinkit-churn-analysis',
-  'zesta-car-app',
-  'datathon-bigdata'
+// Repos are matched by lower-case "owner/name". Personal repos keep their bare
+// name as the key's suffix; org repos are listed with the org prefix.
+const CATEGORY_REPOS: [RepoCategory, string[]][] = [
+  [
+    'Infrastructure as Code',
+    [
+      // Multi-host nix-darwin / NixOS / nix-on-droid fleet with secrets and CI
+      'divitmittal/infra-nixcfg',
+      // OpenTofu + Terragrunt for GitHub repos, branch protection and DNS
+      'divitmittal/forge-tofu',
+      'qezta/infra',
+      // Typed Nix model of a company, compiled to policy and config files
+      'qezta/company-framework',
+      // Ansible configuration management for Windows hosts
+      'divitmittal/playbooks-4-windows'
+    ]
+  ],
+  [
+    'Machine Learning & Data Engineering',
+    [
+      'divitmittal/carla-autonomous-driving',
+      'divitmittal/docassist-llm',
+      'divitmittal/driver-drowsiness-detection',
+      'divitmittal/blinkit-churn-analysis',
+      'divitmittal/zesta-car-app',
+      'divitmittal/datathon-bigdata',
+      'divitmittal/hybridtransformer-mfif'
+    ]
+  ],
+  [
+    'Systems Programming & Developer Tools',
+    [
+      'divitmittal/answerci',
+      'divitmittal/citestage',
+      'divitmittal/android-kvm',
+      'divitmittal/tltr',
+      'divitmittal/lagrangian-reconstruction',
+      'divitmittal/wled-assitant',
+      'divitmittal/audioresswitcher-raycast',
+      'divitmittal/kanata-service'
+    ]
+  ],
+  [
+    'Nix Modules & Dotfiles',
+    [
+      'divitmittal/ai-nixcfg',
+      'divitmittal/firefox-nixcfg',
+      'divitmittal/term-nixcfg',
+      'divitmittal/hammerspoon-nix',
+      'divitmittal/vim-cfg',
+      'divitmittal/emacs-cfg',
+      'divitmittal/sync-windows',
+      'divitmittal/sync-macos',
+      'divitmittal/sync-android'
+    ]
+  ],
+  [
+    'Web & Product Engineering',
+    [
+      'qezta/divit',
+      'qezta/site',
+      'qezta/ui',
+      'qezta/ssh',
+      'divitmittal/professionalstay-site',
+      'divitmittal/zestaads',
+      'divitmittal/merinetworth'
+    ]
+  ],
+  ['Audio DSP & Live Coding', ['divitmittal/hs-faust', 'divitmittal/tidalcycles-nix']],
+  [
+    'Docs & Knowledge as Code',
+    ['divitmittal/pkms', 'divitmittal/cv-nixcfg', 'divitmittal/awesome', 'divitmittal/divitmittal']
+  ]
 ];
 
-const AUDIO_DSP_REPOS = ['hs-faust', 'tidalcycles-nix', 'audioresswitcher-raycast'];
+const REPO_CATEGORY = new Map<string, RepoCategory>(
+  CATEGORY_REPOS.flatMap(([category, names]) => names.map((name) => [name, category] as const))
+);
 
-const SYSTEM_CONFIG_REPOS = [
-  'os-nixcfg',
-  'firefox-nixcfg',
-  'hammerspoon-nix',
-  'termemulator-cfg',
-  'sync-macos',
-  'sync-windows',
-  'sync-android',
-  'playbooks-4-windows'
-];
-
-const DEVTOOLS_REPOS = ['ghorg-terraform', 'tltr', 'kanata-service'];
-
-const WEB_APPS_REPOS = [
-  'professionalstay-site',
-  'zestaads',
-  'merinetworth',
-  'git-fun',
-  'hulk',
-  'employee-management'
-];
-
-function matchesKeywords(text: string, keywords: string[]): boolean {
-  return keywords.some((kw) => text.includes(kw));
+function repoKey(repo: GitHubRepo): string {
+  return repo.name.includes('/')
+    ? repo.name.toLowerCase()
+    : `${GITHUB_USERNAME}/${repo.name}`.toLowerCase();
 }
 
-function categorizeRepo(repo: GitHubRepo): RepoCategory {
-  const nameLower = repo.name.toLowerCase();
+export function categorizeRepo(repo: GitHubRepo): RepoCategory {
+  if (repo.isFork) return 'Forks & Upstream Contributions';
+  if (repo.isArchived) return 'Archived';
+
+  const listed = REPO_CATEGORY.get(repoKey(repo));
+  if (listed) return listed;
+
   const lang = (repo.language || '').toLowerCase();
-
-  if (repo.isFork) return 'Forks & Contributions';
-
-  if (EDITOR_CONFIG_REPOS.includes(nameLower)) return 'Editor Configs';
-  if (AI_ML_REPOS.includes(nameLower)) return 'AI/ML';
-  if (AUDIO_DSP_REPOS.includes(nameLower)) return 'Audio & DSP';
-  if (SYSTEM_CONFIG_REPOS.includes(nameLower)) return 'System Config';
-  if (DEVTOOLS_REPOS.includes(nameLower)) return 'DevTools';
-  if (WEB_APPS_REPOS.includes(nameLower)) return 'Web & Apps';
-
-  if (['typescript', 'javascript', 'swift', 'dart', 'html', 'css'].includes(lang))
-    return 'Web & Apps';
-  if (lang === 'emacs lisp' || lang === 'vim script') return 'Editor Configs';
+  if (['typescript', 'javascript', 'svelte', 'html', 'css'].includes(lang))
+    return 'Web & Product Engineering';
+  if (['rust', 'go', 'c', 'c++', 'zig'].includes(lang))
+    return 'Systems Programming & Developer Tools';
+  if (lang === 'jupyter notebook') return 'Machine Learning & Data Engineering';
+  if (lang === 'hcl') return 'Infrastructure as Code';
 
   return 'Other';
 }
@@ -180,15 +231,74 @@ function setCachedMetrics(metrics: Metrics): void {
   }
 }
 
+interface GitHubApiRepo {
+  name: string;
+  stargazers_count: number;
+  forks_count: number;
+  description: string | null;
+  html_url: string;
+  language: string | null;
+  fork: boolean;
+  archived: boolean;
+}
+
+const GITHUB_HEADERS = { Accept: 'application/vnd.github.v3+json' };
+
+function toRepo(repo: GitHubApiRepo, prefix = ''): GitHubRepo {
+  return {
+    name: prefix + repo.name,
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    description: repo.description || '',
+    url: repo.html_url,
+    language: repo.language,
+    isFork: repo.fork,
+    isArchived: repo.archived
+  };
+}
+
+async function fetchRepoPages(path: string, total: number): Promise<GitHubApiRepo[]> {
+  const pages = Math.max(Math.ceil(total / 100), 1);
+  const responses = await Promise.all(
+    Array.from({ length: pages }, (_, i) =>
+      fetch(`https://api.github.com/${path}?per_page=100&page=${i + 1}&sort=updated`, {
+        headers: GITHUB_HEADERS
+      })
+    )
+  );
+  const repos: GitHubApiRepo[] = [];
+  for (const response of responses) {
+    if (response.ok) repos.push(...(await response.json()));
+  }
+  return repos;
+}
+
+// Org repos are a bonus: if the org request fails, the personal repos still show.
+async function fetchOrgRepos(): Promise<GitHubRepo[]> {
+  try {
+    const orgResponse = await fetch(`https://api.github.com/orgs/${GITHUB_ORG}`, {
+      headers: GITHUB_HEADERS
+    });
+    const total = orgResponse.ok ? (await orgResponse.json()).public_repos || 0 : 0;
+    const repos = await fetchRepoPages(`orgs/${GITHUB_ORG}/repos`, total);
+    return repos
+      .filter((repo) => !repo.fork && !repo.archived && !ORG_REPOS_HIDDEN.includes(repo.name))
+      .map((repo) => toRepo(repo, `${GITHUB_ORG}/`));
+  } catch (error) {
+    console.warn('Error fetching GitHub org repos:', error);
+    return [];
+  }
+}
+
 export async function fetchGitHubStats(): Promise<{
   repos: GitHubRepo[];
   followers: number;
 }> {
-  const repos: GitHubRepo[] = [];
+  const orgRepos = fetchOrgRepos();
 
   try {
     const userResponse = await fetch(`https://api.github.com/users/${GITHUB_USERNAME}`, {
-      headers: { Accept: 'application/vnd.github.v3+json' }
+      headers: GITHUB_HEADERS
     });
 
     let followers = 0;
@@ -200,43 +310,13 @@ export async function fetchGitHubStats(): Promise<{
       totalRepoCount = userData.public_repos || 0;
     }
 
-    const pages = Math.ceil(totalRepoCount / 100);
-    const repoPromises = [];
-
-    for (let page = 1; page <= Math.max(pages, 1); page++) {
-      repoPromises.push(
-        fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&page=${page}&sort=updated`,
-          {
-            headers: { Accept: 'application/vnd.github.v3+json' }
-          }
-        )
-      );
-    }
-
-    const responses = await Promise.all(repoPromises);
-
-    for (const response of responses) {
-      if (!response.ok) continue;
-
-      const data = await response.json();
-      for (const repo of data) {
-        repos.push({
-          name: repo.name,
-          stars: repo.stargazers_count,
-          forks: repo.forks_count,
-          description: repo.description || '',
-          url: repo.html_url,
-          language: repo.language,
-          isFork: repo.fork
-        });
-      }
-    }
+    const userRepos = await fetchRepoPages(`users/${GITHUB_USERNAME}/repos`, totalRepoCount);
+    const repos = [...userRepos.map((repo) => toRepo(repo)), ...(await orgRepos)];
 
     return { repos, followers };
   } catch (error) {
     console.warn('Error fetching GitHub stats:', error);
-    return { repos, followers: 0 };
+    return { repos: await orgRepos, followers: 0 };
   }
 }
 
@@ -328,14 +408,16 @@ export async function fetchHuggingFaceSpaces(): Promise<HuggingFaceSpace[]> {
 }
 
 const CATEGORY_DISPLAY_ORDER: RepoCategory[] = [
-  'AI/ML',
-  'System Config',
-  'DevTools',
-  'Web & Apps',
-  'Audio & DSP',
-  'Editor Configs',
+  'Infrastructure as Code',
+  'Machine Learning & Data Engineering',
+  'Systems Programming & Developer Tools',
+  'Nix Modules & Dotfiles',
+  'Web & Product Engineering',
+  'Audio DSP & Live Coding',
+  'Docs & Knowledge as Code',
   'Other',
-  'Forks & Contributions'
+  'Archived',
+  'Forks & Upstream Contributions'
 ];
 
 export async function fetchMetrics(useCache = true): Promise<Metrics> {
@@ -400,10 +482,10 @@ export async function fetchMetrics(useCache = true): Promise<Metrics> {
 
   // Add HuggingFace model to AI/ML category
   if (hfStats) {
-    if (!projectCategoryMap.has('AI/ML')) {
-      projectCategoryMap.set('AI/ML', []);
+    if (!projectCategoryMap.has('Machine Learning & Data Engineering')) {
+      projectCategoryMap.set('Machine Learning & Data Engineering', []);
     }
-    projectCategoryMap.get('AI/ML')!.push({
+    projectCategoryMap.get('Machine Learning & Data Engineering')!.push({
       name: 'HybridTransformer-MFIF',
       url: 'https://huggingface.co/divitmittal/HybridTransformer-MFIF',
       type: 'huggingface',
@@ -414,11 +496,11 @@ export async function fetchMetrics(useCache = true): Promise<Metrics> {
 
   // Add HuggingFace Spaces to AI/ML category
   if (hfSpaces.length > 0) {
-    if (!projectCategoryMap.has('AI/ML')) {
-      projectCategoryMap.set('AI/ML', []);
+    if (!projectCategoryMap.has('Machine Learning & Data Engineering')) {
+      projectCategoryMap.set('Machine Learning & Data Engineering', []);
     }
     hfSpaces.forEach((space) => {
-      projectCategoryMap.get('AI/ML')!.push({
+      projectCategoryMap.get('Machine Learning & Data Engineering')!.push({
         name: space.name,
         url: space.url,
         type: 'space',
@@ -429,11 +511,11 @@ export async function fetchMetrics(useCache = true): Promise<Metrics> {
 
   // Add Kaggle datasets to AI/ML category
   if (kaggleStats && kaggleStats.datasets.length > 0) {
-    if (!projectCategoryMap.has('AI/ML')) {
-      projectCategoryMap.set('AI/ML', []);
+    if (!projectCategoryMap.has('Machine Learning & Data Engineering')) {
+      projectCategoryMap.set('Machine Learning & Data Engineering', []);
     }
     kaggleStats.datasets.forEach((ds) => {
-      projectCategoryMap.get('AI/ML')!.push({
+      projectCategoryMap.get('Machine Learning & Data Engineering')!.push({
         name: ds.title,
         url: ds.url,
         type: 'kaggle',
