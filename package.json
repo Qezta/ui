@@ -16,6 +16,9 @@
     },
     "./styles/*": {
       "default": "./src/styles/*"
+    },
+    "./brand/*": {
+      "default": "./src/brand/*"
     }
   },
   "devDependencies": {

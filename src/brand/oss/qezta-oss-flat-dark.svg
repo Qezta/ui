@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Qezta open source: Flat">
+<title>Qezta open source: Flat</title>
+<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="220" y2="220"><stop offset="0" stop-color="#9272cd"/><stop offset="0.45" stop-color="#898dea"/><stop offset="0.8" stop-color="#94d8f9"/><stop offset="1" stop-color="#cbcce8"/></linearGradient></defs>
+<path fill="url(#g)" d="M88.3 209A94 94 0 1 0 112.5 37Q106.3 33.7 97.1 31.8Q91.9 39.5 89.7 46.2Q82.3 43.7 72.3 43.4Q69.8 53.1 70.1 61Q60.4 58.7 48.4 59.6Q50.5 71.4 55 80.3Q42.7 79.4 29 82.6Q36.3 94.6 45.4 102.9Q32.3 105 18.7 111.5Q30 121.5 42 127.2Q31 132.6 20.6 142.2Q33 149 45 151.5Q38.2 158.8 33 169.6Q44.2 173.8 54.2 174.3Q51.7 181.7 51.4 191.7Q61.1 194.2 69 193.9Q69.2 200.9 72.1 209.8Q81.4 210.5 88.3 209ZM115 163.6L112.8 157.7L106.5 157L106.6 150.1L100 148.4L104.1 140.9L96 138.4L104.2 131.9L94.6 127.6L105.3 123.7L96.1 116.9L106.5 115.5L100.4 107L108.9 106.8L107 98.5L113.9 98.6L115.6 92L121.9 93L125.6 88A41.4 41.4 0 1 1 115 163.6Z"/>
+</svg>
