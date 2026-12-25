@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Qezta open source: Spokes">
+<title>Qezta open source: Spokes</title>
+<defs><linearGradient id="a" gradientUnits="userSpaceOnUse" x1="180" y1="30" x2="200" y2="230"><stop offset="0" stop-color="#898dea"/><stop offset="0.5" stop-color="#94d8f9"/><stop offset="1" stop-color="#cbcce8"/></linearGradient></defs>
+<path fill="url(#a)" stroke="url(#a)" stroke-width="6" stroke-linejoin="round" d="M94.8 212.5A94 94 0 1 0 119.7 35.4L128.5 85.4A43.2 43.2 0 1 1 117 166.9Z"/>
+<path fill="none" stroke="#898dea" stroke-width="20" stroke-linecap="round" d="M103.4 79.7L83.2 49.8M86.6 97.1L52.4 75.8M78.3 119.9L34.2 113.7M91.4 165.5L63.7 188.6"/>
+<path fill="none" stroke="#e65264" stroke-width="20" stroke-linecap="round" d="M80 144.1L41.2 155.2"/>
+</svg>
